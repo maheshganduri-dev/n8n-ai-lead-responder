@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 190" font-family="system-ui,Segoe UI,Arial,sans-serif" role="img" aria-label="Website form to n8n webhook to Gemini to Gmail to Google Sheets to Telegram">
+<rect width="1180" height="190" fill="#f4f7f5"/>
+<rect x="20" y="45" width="165" height="76" rx="10" fill="#fff" stroke="#14614a" stroke-width="2"/><text x="102.5" y="78" text-anchor="middle" font-size="17" font-weight="600" fill="#1d2b27">Website form</text><text x="102.5" y="102" text-anchor="middle" font-size="13" fill="#4a5b55">new enquiry</text>
+<path d="M187 83h18m-7-6 7 6-7 6" fill="none" stroke="#14614a" stroke-width="2"/>
+<rect x="213" y="45" width="165" height="76" rx="10" fill="#fff" stroke="#14614a" stroke-width="2"/><text x="295.5" y="78" text-anchor="middle" font-size="17" font-weight="600" fill="#1d2b27">n8n webhook</text><text x="295.5" y="102" text-anchor="middle" font-size="13" fill="#4a5b55">cleans up details</text>
+<path d="M380 83h18m-7-6 7 6-7 6" fill="none" stroke="#14614a" stroke-width="2"/>
+<rect x="406" y="45" width="165" height="76" rx="10" fill="#fff" stroke="#14614a" stroke-width="2"/><text x="488.5" y="78" text-anchor="middle" font-size="17" font-weight="600" fill="#1d2b27">Gemini</text><text x="488.5" y="102" text-anchor="middle" font-size="13" fill="#4a5b55">writes friendly reply</text>
+<path d="M573 83h18m-7-6 7 6-7 6" fill="none" stroke="#14614a" stroke-width="2"/>
+<rect x="599" y="45" width="165" height="76" rx="10" fill="#fff" stroke="#14614a" stroke-width="2"/><text x="681.5" y="78" text-anchor="middle" font-size="17" font-weight="600" fill="#1d2b27">Gmail</text><text x="681.5" y="102" text-anchor="middle" font-size="13" fill="#4a5b55">emails the lead</text>
+<path d="M766 83h18m-7-6 7 6-7 6" fill="none" stroke="#14614a" stroke-width="2"/>
+<rect x="792" y="45" width="165" height="76" rx="10" fill="#fff" stroke="#14614a" stroke-width="2"/><text x="874.5" y="78" text-anchor="middle" font-size="17" font-weight="600" fill="#1d2b27">Google Sheets</text><text x="874.5" y="102" text-anchor="middle" font-size="13" fill="#4a5b55">logs the lead</text>
+<path d="M959 83h18m-7-6 7 6-7 6" fill="none" stroke="#14614a" stroke-width="2"/>
+<rect x="985" y="45" width="165" height="76" rx="10" fill="#fff" stroke="#14614a" stroke-width="2"/><text x="1067.5" y="78" text-anchor="middle" font-size="17" font-weight="600" fill="#1d2b27">Telegram</text><text x="1067.5" y="102" text-anchor="middle" font-size="13" fill="#4a5b55">alerts the owner</text>
+<text x="590" y="158" text-anchor="middle" font-size="14" fill="#4a5b55">If Gemini fails, a standard reply is sent. If the email or sheet fails, the owner's alert says so.</text></svg>
