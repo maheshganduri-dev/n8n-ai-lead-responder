@@ -7,6 +7,7 @@ services:
     env_file:
       - .env
     environment:
+      - N8N_PORT=5678 # inside the container; N8N_PORT in .env is the port on your computer
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_RUNNERS_ENABLED=true

@@ -1,0 +1,332 @@
+{
+  "name": "AI Lead Responder: 24-hour follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000001",
+      "name": "Every day at 10:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "sign_off",
+              "value": "Alex Carter",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "wait_hours",
+              "value": 24,
+              "type": "number"
+            },
+            {
+              "id": "s3",
+              "name": "stop_after_days",
+              "value": 7,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000002",
+      "name": "Follow-up settings (edit me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "options": {}
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000003",
+      "name": "Read leads (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sheetsLeadResp1",
+          "name": "Google Sheets account"
+        }
+      },
+      "position": [
+        440,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "// One follow-up per person: emailed over 24 hours ago, not marked as replied, not followed up before.\nconst settings = $('Follow-up settings (edit me)').first().json;\nconst text = (v) => String(v ?? '').trim();\nconst rows = $input.all().map((i) => i.json);\nif (rows.length && !('Follow-up sent' in rows[0] && 'Lead replied' in rows[0]))\n  throw new Error('Add the columns \"Lead replied\" and \"Follow-up sent\" to row 1 of the sheet.');\n\nconst people = {};\nfor (const row of rows) {\n  const email = text(row.Email).toLowerCase();\n  if (email) (people[email] ??= []).push(row);\n}\nconst due = [];\nfor (const mine of Object.values(people)) {\n  if (mine.some((r) => text(r['Lead replied']) || text(r['Follow-up sent']))) continue;\n  const last = mine[mine.length - 1];\n  if (text(last.Status) !== 'Replied') continue;\n  const sent = DateTime.fromFormat(text(last.Timestamp), 'yyyy-MM-dd H:mm', { zone: $now.zoneName });\n  const hours = $now.diff(sent, 'hours').hours; // NaN if the date can't be read: skipped below\n  if (hours >= settings.wait_hours && hours <= settings.stop_after_days * 24) due.push(last);\n}\nreturn due.map((r) => {\n  const first = text(r.Name).split(' ')[0] || 'there';\n  const about = text(r['Property interest']);\n  return { json: { row_number: r.row_number, email: text(r.Email),\n    subject: `Still looking, ${first}?`,\n    body: `Hi ${first},\\n\\nJust checking in on your enquiry${about ? ` (${about})` : ''}. Are you still looking? If so, reply with a good time for a quick call and I'll take it from there.\\n\\nIf your plans have changed, no problem at all.\\n\\n${settings.sign_off}` } };\n});"
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000004",
+      "name": "Pick leads to follow up",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Pick leads to follow up').item.json.row_number }}",
+            "Follow-up sent": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Follow-up sent",
+              "displayName": "Follow-up sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000005",
+      "name": "Mark as sent first",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sheetsLeadResp1",
+          "name": "Google Sheets account"
+        }
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Pick leads to follow up').item.json.email }}",
+        "subject": "={{ $('Pick leads to follow up').item.json.subject }}",
+        "emailType": "text",
+        "message": "={{ $('Pick leads to follow up').item.json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000006",
+      "name": "Send follow-up (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "webhookId": "7c3e9b2a-1d4f-4a6b-8e2c-3f5a9b0c1d03",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmailLeadResp01",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Pick leads to follow up').item.json.row_number }}",
+            "Follow-up sent": "Failed - contact this lead yourself"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Follow-up sent",
+              "displayName": "Follow-up sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "b2f0c002-0000-4000-8000-000000000007",
+      "name": "Mark as failed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sheetsLeadResp1",
+          "name": "Google Sheets account"
+        }
+      },
+      "position": [
+        1320,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 10:00": {
+      "main": [
+        [
+          {
+            "node": "Follow-up settings (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow-up settings (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Read leads (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read leads (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Pick leads to follow up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick leads to follow up": {
+      "main": [
+        [
+          {
+            "node": "Mark as sent first",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as sent first": {
+      "main": [
+        [
+          {
+            "node": "Send follow-up (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send follow-up (Gmail)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Mark as failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "id": "LeadFollowUp0001"
+}
