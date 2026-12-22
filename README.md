@@ -5,7 +5,7 @@
 
 Built for real estate agents in the US, UK and Australia. Easy to adapt to any business with an enquiry form.
 
-> Demo video: _coming soon_
+> [Watch the 40-second demo video](https://drive.google.com/file/d/116fW8ZIwcJGuXkBMwJzQ-zB1653LE7eM/view), animated from a real test run. It also shows my booking bot.
 
 ![How it works: website form, n8n webhook, Gemini, Gmail, Google Sheets, Telegram](docs/architecture.svg)
 
