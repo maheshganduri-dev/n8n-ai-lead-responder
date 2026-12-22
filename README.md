@@ -45,7 +45,7 @@ Copy `.env.example` to `.env`, then fill in:
 - `GEMINI_API_KEY`: create one at https://aistudio.google.com/apikey
 - `TELEGRAM_BOT_TOKEN`: message [@BotFather](https://t.me/BotFather) on Telegram and send `/newbot`
 - `TELEGRAM_CHAT_ID`: send your new bot a message, open `https://api.telegram.org/bot<token>/getUpdates` and copy `chat.id`
-- `GOOGLE_SHEET_ID`: create a Google Sheet and copy the long ID from its address. Keep the tab name `Sheet1` and put these headers in row 1:
+- `GOOGLE_SHEET_ID`: create a Google Sheet and copy the long ID from its address. Keep the tab name `Sheet1` and put these headers in row 1, in this order:
 
   `Timestamp | Name | Email | Phone | Property interest | Message | AI reply | Status | Score | Summary | Lead replied | Follow-up sent`
 

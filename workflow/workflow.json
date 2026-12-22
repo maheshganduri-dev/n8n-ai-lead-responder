@@ -285,8 +285,8 @@
         240
       ],
       "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 2000,
+      "maxTries": 5,
+      "waitBetweenTries": 3000,
       "onError": "continueRegularOutput"
     },
     {
@@ -331,154 +331,19 @@
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "={{ $env.GOOGLE_SHEET_ID }}"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Sheet1"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Timestamp": "={{ $('Prepare reply').first().json.received_at }}",
-            "Name": "={{ $('Prepare reply').first().json.name }}",
-            "Email": "={{ $('Prepare reply').first().json.email }}",
-            "Phone": "={{ $('Prepare reply').first().json.phone }}",
-            "Property interest": "={{ $('Prepare reply').first().json.property_interest }}",
-            "Message": "={{ $('Prepare reply').first().json.message }}",
-            "AI reply": "={{ $('Prepare reply').first().json.reply_body }}",
-            "Status": "={{ $('Email the lead (Gmail)').first().json.error ? 'Email failed - follow up' : 'Replied' }}",
-            "Score": "={{ $('Prepare reply').first().json.score }}",
-            "Summary": "={{ $('Prepare reply').first().json.summary }}",
-            "Lead replied": "",
-            "Follow-up sent": ""
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "Timestamp",
-              "displayName": "Timestamp",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Name",
-              "displayName": "Name",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Email",
-              "displayName": "Email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Phone",
-              "displayName": "Phone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Property interest",
-              "displayName": "Property interest",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Message",
-              "displayName": "Message",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "AI reply",
-              "displayName": "AI reply",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Status",
-              "displayName": "Status",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Score",
-              "displayName": "Score",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Summary",
-              "displayName": "Summary",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Lead replied",
-              "displayName": "Lead replied",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Follow-up sent",
-              "displayName": "Follow-up sent",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            }
-          ]
-        },
-        "options": {
-          "cellFormat": "RAW",
-          "useAppend": true
-        }
+        "method": "POST",
+        "url": "={{ 'https://sheets.googleapis.com/v4/spreadsheets/' + $env.GOOGLE_SHEET_ID + '/values/Sheet1!A1:L1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[$('Prepare reply').first().json.received_at, $('Prepare reply').first().json.name, $('Prepare reply').first().json.email, $('Prepare reply').first().json.phone, $('Prepare reply').first().json.property_interest, $('Prepare reply').first().json.message, $('Prepare reply').first().json.reply_body, ($('Email the lead (Gmail)').first().json.error ? 'Email failed - follow up' : 'Replied'), $('Prepare reply').first().json.score, $('Prepare reply').first().json.summary, \"\", \"\"]] }) }}",
+        "options": {}
       },
       "id": "a1f0c001-0000-4000-8000-000000000006",
       "name": "Log lead (Google Sheets)",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         880,
         240
@@ -489,7 +354,8 @@
           "name": "Google Sheets account"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "notes": "Calls Google directly: n8n's own append step picks the row itself, so two leads at the same moment can overwrite each other. Values follow the column order in the README."
     },
     {
       "parameters": {
